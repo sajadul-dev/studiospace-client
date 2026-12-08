@@ -136,7 +136,7 @@ export async function updateStudio(
   payload: Partial<CreateStudioPayload>
 ): Promise<{ studio: Studio }> {
   return apiFetch(`/api/studios/${encodeURIComponent(id)}`, {
-    method: "PATCH",
+    method: "PUT",
     body: payload,
   });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { Suspense, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/providers";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -40,11 +40,7 @@ function ProtectedRouteSkeleton() {
   );
 }
 
-/**
- * Reload-safe route guard for private StudioSpace pages.
- * Waits for Better Auth session hydration & JWT sync before evaluating redirects.
- */
-export function ProtectedRoute({ children }: ProtectedRouteProps) {
+function ProtectedRouteGuard({ children }: ProtectedRouteProps) {
   const { user, isLoading } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
@@ -63,4 +59,16 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   }
 
   return <>{children}</>;
+}
+
+/**
+ * Reload-safe route guard for private StudioSpace pages.
+ * Waits for Better Auth session hydration & JWT sync before evaluating redirects.
+ */
+export function ProtectedRoute({ children }: ProtectedRouteProps) {
+  return (
+    <Suspense fallback={<ProtectedRouteSkeleton />}>
+      <ProtectedRouteGuard>{children}</ProtectedRouteGuard>
+    </Suspense>
+  );
 }

@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { clearJwtCookie } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { uploadToImgBB } from "@/lib/imgbb";
 import { cn } from "@/lib/utils";
 
 const registerSchema = z.object({
@@ -97,50 +98,9 @@ export default function RegisterPage() {
       return;
     }
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file (JPG, PNG, or WebP).");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image file must be 5 MB or smaller.");
-      return;
-    }
-
-    const imgbbKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY?.trim();
-    if (!imgbbKey) {
-      toast.info(
-        "ImgBB upload key is not configured. Paste any direct image URL instead."
-      );
-      return;
-    }
-
     setIsUploading(true);
     try {
-      const formData = new FormData();
-      formData.append("image", file);
-
-      const res = await fetch(
-        `https://api.imgbb.com/1/upload?key=${encodeURIComponent(imgbbKey)}`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      const json = (await res.json()) as {
-        success?: boolean;
-        data?: { display_url?: string; url?: string };
-        error?: { message?: string };
-      };
-
-      const uploadedUrl = json.data?.display_url || json.data?.url;
-      if (!res.ok || !json.success || !uploadedUrl) {
-        throw new Error(
-          json.error?.message || "ImgBB upload failed. Please paste a URL."
-        );
-      }
-
+      const uploadedUrl = await uploadToImgBB(file);
       setPhotoUrl(uploadedUrl);
       toast.success("Profile photo uploaded and linked.");
     } catch (error) {
